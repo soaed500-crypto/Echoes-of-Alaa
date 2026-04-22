@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Echoes of Alaa – صدى آلاء</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #fdf2f8, #e0e7ff, #020617);
+  font-family: "Tajawal", system-ui, sans-serif;
+  direction: rtl;
+  color: #f9fafb;
+}
+
+/* خلفية نجوم */
+.bg-star {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #fef9c3;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* موسيقى */
+audio {
+  display: none;
+}
+
+/* شاشة البداية */
+#start-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #fce7f3, #020617);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+.start-card {
+  max-width: 520px;
+  background: rgba(15,23,42,0.85);
+  border-radius: 24px;
+  padding: 24px 22px 18px;
+  border: 1px solid rgba(248,250,252,0.15);
+  box-shadow: 0 20px 45px rgba(15,23,42,0.9);
+}
+.start-title {
+  font-size: 26px;
+  margin-bottom: 8px;
+  color: #f9a8d4;
+}
+.start-sub {
+  font-size: 14px;
+  color: #e5e7eb;
+  margin-bottom: 18px;
+}
+.start-btn {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg, #ec4899, #f97316);
+  color: #fefce8;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(236,72,153,0.7);
+}
+.start-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 16px rgba(15,23,42,0.9);
+}
+
+/* اللاعب */
+#player {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  background: radial-gradient(circle, #fff1f2, #f472b6);
+  border-radius: 50%;
+  box-shadow: 0 0 25px #f472b6;
+  left: 50%;
+  top: 70%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s;
+}
+.player-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+  border: 2px solid rgba(244,114,182,0.4);
+  box-shadow: 0 0 18px rgba(244,114,182,0.5);
+}
+
+/* شظايا الضوء */
+.star {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, #fef9c3, #facc15);
+  border-radius: 50%;
+  box-shadow: 0 0 20px #facc15;
+  animation: float 2s infinite ease-in-out;
+}
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+/* رسائل وسط اللعب */
+#msg {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,23,42,0.7);
+  padding: 12px 18px;
+  border-radius: 999px;
+  color: #f9fafb;
+  font-size: 15px;
+  display: none;
+  text-align: center;
+  width: 80%;
+  max-width: 420px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148,163,184,0.6);
+}
+
+/* عداد الشظايا */
+#hud {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  background: rgba(15,23,42,0.7);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  border: 1px solid rgba(148,163,184,0.6);
+}
+
+/* النهاية */
+#end {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: white;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+  font-size: 20px;
+  line-height: 1.9;
+}
+#end-card {
+  max-width: 520px;
+  background: rgba(15,23,42,0.9);
+  border-radius: 24px;
+  padding: 24px 22px 18px;
+  border: 1px solid rgba(248,250,252,0.18);
+  box-shadow: 0 22px 50px rgba(15,23,42,0.95);
+}
+#end-card h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 24px;
+  color: #f9a8d4;
+}
+#end-card p {
+  margin: 6px 0;
+  font-size: 16px;
+  color: #e5e7eb;
+}
+#end-card .sign {
+  margin-top: 18px;
+  color: #f9a8d4;
+  font-size: 18px;
+}
+.small {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- موسيقى خلفية هادئة -->
+<audio id="bgm" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7f1f8e3c1d.mp3?filename=calm-piano-ambient-110397.mp3" type="audio/mpeg">
+</audio>
+
+<!-- شاشة البداية -->
+<div id="start-screen">
+  <div class="start-card">
+    <div class="start-title">Echoes of Alaa – صدى آلاء</div>
+    <div class="start-sub">
+      عالم وردي هادئ…  
+      كل شظية ضوء فيه، هي لحظة جميلة من حياتك.  
+      حرّكي المؤشر/الإصبع وحلقي بين الألوان،  
+      واجمعي كل الشظايا… لتكتمل الحكاية.
+    </div>
+    <button class="start-btn" onclick="startGame()">ابدئي الرحلة ✨</button>
+    <div class="small">اللعبة تشتغل باللمس أو تحريك المؤشر على الشاشة.</div>
+  </div>
+</div>
+
+<!-- اللاعب -->
+<div id="player">
+  <div class="player-ring"></div>
+</div>
+
+<!-- HUD -->
+<div id="hud">الشظايا: 0 / 14</div>
+
+<!-- رسالة وسط اللعب -->
+<div id="msg"></div>
+
+<!-- النهاية -->
+<div id="end">
+  <div id="end-card">
+    <h2>آلاء…</h2>
+    <p>
+      هذا العالم الوردي، بكل نوره وهدوءه…  
+      انبنى عشانك أنت.
+    </p>
+    <p>
+      كل شظية ضوء جمعتيها هنا،  
+      تشبه لحظة حلوة من حياتك:  
+      ضحكة، إنجاز، خطوة شجاعة، أو حتى يوم عادي بس كنتِ فيه موجودة.
+    </p>
+    <p>
+      يمكن اللعبة بسيطة،  
+      بس الشعور اللي وراها كبير…  
+      من شخص يشوفك أكبر من شهادة،  
+      وأجمل من لقب،  
+      وأعمق من كل الكلام.
+    </p>
+    <p class="sign">– باسل 💗</p>
+    <p class="small">لو سكرتي الصفحة… العالم هذا يظل موجود، زي ما تظلين موجودة في قلب اللي بناه لك.</p>
+  </div>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const msg = document.getElementById("msg");
+const endScreen = document.getElementById("end");
+const hud = document.getElementById("hud");
+const bgm = document.getElementById("bgm");
+
+let stars = [];
+let collected = 0;
+const totalStars = 14;
+let started = false;
+
+/* خلفية نجوم صغيرة */
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement("div");
+  s.className = "bg-star";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.top = Math.random() * 100 + "vh";
+  s.style.opacity = 0.2 + Math.random() * 0.5;
+  s.style.transform = `scale(${0.4 + Math.random()})`;
+  document.body.appendChild(s);
+}
+
+/* إنشاء الشظايا */
+function createStars() {
+  for (let i = 0; i < totalStars; i++) {
+    let s = document.createElement("div");
+    s.className = "star";
+    s.style.left = (5 + Math.random() * 90) + "vw";
+    s.style.top = (15 + Math.random() * 60) + "vh";
+    document.body.appendChild(s);
+    stars.push(s);
+  }
+}
+createStars();
+
+/* بدء اللعبة */
+function startGame() {
+  started = true;
+  document.getElementById("start-screen").style.display = "none";
+  try { bgm.play(); } catch(e) {}
+  showMsg("حرّكي المؤشر أو إصبعك واجمعي شظايا الضوء ✨");
+}
+
+/* حركة اللاعب بالماوس/اللمس */
+function movePlayer(x, y) {
+  if (!started) return;
+  player.style.left = (x - 35) + "px";
+  player.style.top = (y - 35) + "px";
+  player.style.transform = "translate(-0%, -0%) scale(1.08)";
+  setTimeout(() => {
+    player.style.transform = "translate(-0%, -0%) scale(1)";
+  }, 80);
+  checkCollision();
+}
+
+document.addEventListener("mousemove", (e) => {
+  movePlayer(e.clientX, e.clientY);
+});
+
+document.addEventListener("touchmove", (e) => {
+  const t = e.touches[0];
+  movePlayer(t.clientX, t.clientY);
+});
+
+/* تصادم مع الشظايا */
+function checkCollision() {
+  stars.forEach((s, i) => {
+    const p = player.getBoundingClientRect();
+    const st = s.getBoundingClientRect();
+
+    const overlap = !(
+      p.right < st.left ||
+      p.left > st.right ||
+      p.bottom < st.top ||
+      p.top > st.bottom
+    );
+
+    if (overlap) {
+      s.remove();
+      stars.splice(i, 1);
+      collected++;
+      hud.innerText = "الشظايا: " + collected + " / " + totalStars;
+
+      if (collected === 1) {
+        showMsg("أول شظية ضوء… أول ذكرى حلوة ✨");
+      } else if (collected === 5) {
+        showMsg("تدرين؟ في شخص يتفرج على كل هذا… ويفتخر فيك أكثر مما تتخيلين 💗");
+      } else if (collected === 10) {
+        showMsg("قربنا نكمل العالم… زي ما قربتي تكملين كل أحلامك 🌸");
+      } else {
+        showMsg("جمعتِ شظية ضوء ✨ (" + collected + "/" + totalStars + ")");
+      }
+
+      if (collected === totalStars) {
+        setTimeout(() => {
+          endScreen.style.display = "flex";
+        }, 900);
+      }
+    }
+  });
+}
+
+/* رسالة عابرة */
+function showMsg(text) {
+  msg.innerText = text;
+  msg.style.display = "block";
+  setTimeout(() => {
+    msg.style.display = "none";
+  }, 2000);
+}
+</script>
+
+</body>
+</html>
